@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "847702418398",
+    "project_id": "momenta2",
+    "storage_bucket": "momenta2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:847702418398:android:9010bedba50e2cbe9bb34f",
+        "android_client_info": {
+          "package_name": "com.example.momenta2"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "847702418398-8e783n4u75s5qcijlb0p3ili1e0ip82l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.momenta2",
+            "certificate_hash": "12dcca95cd5f8e20db391b592961135ce12ae8aa"
+          }
+        },
+        {
+          "client_id": "847702418398-taic45lcl4r4k612jbm5u94nv4u17gso.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD58E6zDmMnRkvo1mjXT-nrINBfZLsjaZs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "847702418398-taic45lcl4r4k612jbm5u94nv4u17gso.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "847702418398-bik6u0lvc4rfjso69m6n7a9n789gnfeq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.momenta2"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

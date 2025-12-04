@@ -1,0 +1,43 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "momenta2",
+          "appId": "1:847702418398:android:9010bedba50e2cbe9bb34f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "momenta2",
+          "configurations": {
+            "android": "1:847702418398:android:9010bedba50e2cbe9bb34f",
+            "ios": "1:847702418398:ios:f433539fe4ee9a389bb34f",
+            "macos": "1:847702418398:ios:f433539fe4ee9a389bb34f",
+            "web": "1:847702418398:web:d408b2acadef195c9bb34f",
+            "windows": "1:847702418398:web:f9cb74b7eb30588f9bb34f"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
