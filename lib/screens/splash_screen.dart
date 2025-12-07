@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/user_profile_provider.dart';
+import '../providers/habit_provider.dart';
 import 'login_screen.dart';
 import '../main.dart';
 
@@ -33,6 +34,10 @@ class _SplashScreenState extends State<SplashScreen> {
       final profileProvider = Provider.of<UserProfileProvider>(context, listen: false);
       await profileProvider.syncFromFirebaseUser(authProvider.user);
       
+      // Load habits for the current user
+      final habitProvider = Provider.of<HabitProvider>(context, listen: false);
+      await habitProvider.loadHabits(userId: authProvider.user?.uid);
+      
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const MainNavigation()),
       );
@@ -63,16 +68,58 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               // App Logo
               Container(
-                width: 120,
-                height: 120,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                    BoxShadow(
+                      color: Colors.white.withOpacity(0.3),
+                      blurRadius: 40,
+                      spreadRadius: -5,
+                    ),
+                    BoxShadow(
+                      color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                      blurRadius: 50,
+                      spreadRadius: -10,
+                    ),
+                  ],
                 ),
-                child: Icon(
-                  Icons.auto_awesome,
-                  size: 60,
-                  color: Theme.of(context).colorScheme.primary,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(32),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    color: Colors.white,
+                    child: Image.asset(
+                      'assets/images/momenta_logo.png',
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 140,
+                          height: 140,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Theme.of(context).colorScheme.primary,
+                                Theme.of(context).colorScheme.secondary,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome,
+                            size: 60,
+                            color: Colors.white,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
               

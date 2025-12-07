@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import '../models/achievement.dart';
+import '../l10n/app_localizations.dart';
 
 class AchievementsScreen extends StatelessWidget {
   const AchievementsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final achievements = AchievementType.values;
     
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🏆 Rozetler'),
+        title: Text('🏆 ${l10n.badges}'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -40,7 +42,7 @@ class AchievementsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Toplam Rozet',
+                      l10n.totalBadges,
                       style: TextStyle(color: Colors.white.withOpacity(0.9)),
                     ),
                   ],
@@ -60,7 +62,7 @@ class AchievementsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Kazanılan',
+                      l10n.earned,
                       style: TextStyle(color: Colors.white.withOpacity(0.9)),
                     ),
                   ],
@@ -74,7 +76,7 @@ class AchievementsScreen extends StatelessWidget {
           // Achievement Categories
           _buildCategory(
             context,
-            'Streak Rozetleri',
+            l10n.streakBadges,
             Icons.local_fire_department,
             Colors.orange,
             [
@@ -87,7 +89,7 @@ class AchievementsScreen extends StatelessWidget {
           
           _buildCategory(
             context,
-            'Puan Rozetleri',
+            l10n.pointBadges,
             Icons.star,
             Colors.amber,
             [
@@ -100,7 +102,7 @@ class AchievementsScreen extends StatelessWidget {
           
           _buildCategory(
             context,
-            'Habit Rozetleri',
+            l10n.habitBadges,
             Icons.task_alt,
             Colors.green,
             [
@@ -112,7 +114,7 @@ class AchievementsScreen extends StatelessWidget {
           
           _buildCategory(
             context,
-            'Sosyal Rozetler',
+            l10n.socialBadges,
             Icons.people,
             Colors.blue,
             [
@@ -125,7 +127,7 @@ class AchievementsScreen extends StatelessWidget {
           
           _buildCategory(
             context,
-            'Özel Rozetler',
+            l10n.specialBadges,
             Icons.emoji_events,
             Colors.purple,
             [
@@ -165,7 +167,7 @@ class AchievementsScreen extends StatelessWidget {
         const SizedBox(height: 12),
         ...achievements.map((achievement) {
           return _buildAchievementCard(context, achievement, false);
-        }).toList(),
+        }),
         const SizedBox(height: 24),
       ],
     );
@@ -176,6 +178,8 @@ class AchievementsScreen extends StatelessWidget {
     AchievementType achievement,
     bool isUnlocked,
   ) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -211,7 +215,7 @@ class AchievementsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    achievement.title,
+                    achievement.getTitle(l10n),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isUnlocked ? null : Colors.grey,
@@ -219,7 +223,7 @@ class AchievementsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    achievement.description,
+                    achievement.getDescription(l10n),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey,
                     ),

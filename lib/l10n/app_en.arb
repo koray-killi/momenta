@@ -86,5 +86,108 @@
   "themeLight": "Light",
   "themeLightDesc": "Classic light theme",
   "themeColorful": "Colorful",
-  "themeColorfulDesc": "Vibrant and harmonious colors"
+  "themeColorfulDesc": "Vibrant and harmonious colors",
+  
+  "hello": "Hello! 👋",
+  "allHabitsCompleted": "All habits completed! 🎉",
+  "habitsWaitingToday": "{count} habits waiting for you today",
+  "@habitsWaitingToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaysHabits": "Today's Habits",
+  "noHabitsYet": "No habits added yet",
+  "workCompleted": "✅ Work Completed!",
+  "breakOver": "✅ Break Over!",
+  "breakFinished": "Break Finished!",
+  "workSessionCompleted": "Work Session Completed!",
+  "deleteMultipleHabits": "Delete {count} habits. Are you sure?",
+  "@deleteMultipleHabits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selected": "selected",
+  
+  "uploadingPhoto": "Uploading photo...",
+  "bannerUploadFailed": "Banner upload failed. Please select a smaller image.",
+  "signOut": "Sign Out",
+  "signOutConfirm": "Are you sure you want to sign out?",
+  "deletePost": "Delete Post",
+  "deletePostConfirm": "Are you sure you want to delete this post?",
+  "addBanner": "Add Banner ({width}x{height})",
+  "@addBanner": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "themeChristmas": "🎄 Christmas",
+  "themeChristmasDesc": "Modern and warm Christmas atmosphere",
+  "giveBadge": "Give Badge",
+  "removeBadge": "Remove Badge",
+  "badgeName": "Badge Name",
+  "badgeIcon": "Icon (emoji)",
+  "badgeGiven": "Badge given!",
+  "badgeRemoved": "Badge removed!",
+  "give": "Give",
+  "ban": "Ban",
+  "unban": "Unban",
+  "badges": "Badges",
+  "all": "All",
+  "noBadgesYet": "You haven't earned any badges yet. Complete your habits to earn badges!",
+  "totalBadges": "Total Badges",
+  "earned": "Earned",
+  "streakBadges": "Streak Badges",
+  "pointBadges": "Point Badges",
+  "habitBadges": "Habit Badges",
+  "socialBadges": "Social Badges",
+  "specialBadges": "Special Badges",
+  "streak7Title": "7 Day Streak",
+  "streak7Desc": "Complete habit 7 days in a row",
+  "streak30Title": "30 Day Streak",
+  "streak30Desc": "Complete habit 30 days in a row",
+  "streak100Title": "100 Day Streak",
+  "streak100Desc": "Complete habit 100 days in a row",
+  "streak365Title": "Yearly Streak",
+  "streak365Desc": "Complete habit 365 days in a row",
+  "points100Title": "First 100 Points",
+  "points100Desc": "Collect 100 points",
+  "points500Title": "500 Points",
+  "points500Desc": "Collect 500 points",
+  "points1000Title": "1000 Points",
+  "points1000Desc": "Collect 1000 points",
+  "points5000Title": "5000 Points Master",
+  "points5000Desc": "Collect 5000 points",
+  "habits5Title": "5 Habits",
+  "habits5Desc": "Create 5 different habits",
+  "habits10Title": "10 Habits",
+  "habits10Desc": "Create 10 different habits",
+  "habits25Title": "Habit Collector",
+  "habits25Desc": "Create 25 different habits",
+  "posts10Title": "First 10 Posts",
+  "posts10Desc": "Share 10 posts",
+  "posts50Title": "Social Butterfly",
+  "posts50Desc": "Share 50 posts",
+  "likes100Title": "Popular",
+  "likes100Desc": "Get 100 likes",
+  "comments50Title": "Chatty",
+  "comments50Desc": "Make 50 comments",
+  "earlyBirdTitle": "Early Bird",
+  "earlyBirdDesc": "Complete 30 habits before 6 AM",
+  "nightOwlTitle": "Night Owl",
+  "nightOwlDesc": "Complete 30 habits after 10 PM",
+  "weekendWarriorTitle": "Weekend Warrior",
+  "weekendWarriorDesc": "Complete habits 4 weekends in a row",
+  "perfectWeekTitle": "Perfect Week",
+  "perfectWeekDesc": "Complete all habits in one week"
 }

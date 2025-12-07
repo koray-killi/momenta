@@ -86,5 +86,108 @@
   "themeLight": "Hell",
   "themeLightDesc": "Klassisches helles Thema",
   "themeColorful": "Farbenfroh",
-  "themeColorfulDesc": "Lebendige und harmonische Farben"
+  "themeColorfulDesc": "Lebendige und harmonische Farben",
+  
+  "hello": "Hallo! 👋",
+  "allHabitsCompleted": "Alle Gewohnheiten abgeschlossen! 🎉",
+  "habitsWaitingToday": "{count} Gewohnheiten warten heute auf dich",
+  "@habitsWaitingToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaysHabits": "Heutige Gewohnheiten",
+  "noHabitsYet": "Noch keine Gewohnheiten hinzugefügt",
+  "workCompleted": "✅ Arbeit abgeschlossen!",
+  "breakOver": "✅ Pause vorbei!",
+  "breakFinished": "Pause beendet!",
+  "workSessionCompleted": "Arbeitssitzung abgeschlossen!",
+  "deleteMultipleHabits": "{count} Gewohnheiten löschen. Sind Sie sicher?",
+  "@deleteMultipleHabits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selected": "ausgewählt",
+  
+  "uploadingPhoto": "Foto wird hochgeladen...",
+  "bannerUploadFailed": "Banner-Upload fehlgeschlagen. Bitte wählen Sie ein kleineres Bild.",
+  "signOut": "Abmelden",
+  "signOutConfirm": "Sind Sie sicher, dass Sie sich abmelden möchten?",
+  "deletePost": "Beitrag löschen",
+  "deletePostConfirm": "Möchten Sie diesen Beitrag wirklich löschen?",
+  "addBanner": "Banner hinzufügen ({width}x{height})",
+  "@addBanner": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "themeChristmas": "🎄 Weihnachten",
+  "themeChristmasDesc": "Moderne und warme Weihnachtsatmosphäre",
+  "giveBadge": "Abzeichen vergeben",
+  "removeBadge": "Abzeichen entfernen",
+  "badgeName": "Abzeichen Name",
+  "badgeIcon": "Symbol (Emoji)",
+  "badgeGiven": "Abzeichen vergeben!",
+  "badgeRemoved": "Abzeichen entfernt!",
+  "give": "Vergeben",
+  "ban": "Sperren",
+  "unban": "Entsperren",
+  "badges": "Abzeichen",
+  "all": "Alle",
+  "noBadgesYet": "Sie haben noch keine Abzeichen verdient. Vervollständigen Sie Ihre Gewohnheiten, um Abzeichen zu verdienen!",
+  "totalBadges": "Gesamte Abzeichen",
+  "earned": "Verdient",
+  "streakBadges": "Serien-Abzeichen",
+  "pointBadges": "Punkte-Abzeichen",
+  "habitBadges": "Gewohnheits-Abzeichen",
+  "socialBadges": "Soziale Abzeichen",
+  "specialBadges": "Spezielle Abzeichen",
+  "streak7Title": "7-Tage-Serie",
+  "streak7Desc": "Gewohnheit 7 Tage hintereinander abschließen",
+  "streak30Title": "30-Tage-Serie",
+  "streak30Desc": "Gewohnheit 30 Tage hintereinander abschließen",
+  "streak100Title": "100-Tage-Serie",
+  "streak100Desc": "Gewohnheit 100 Tage hintereinander abschließen",
+  "streak365Title": "Jahresserie",
+  "streak365Desc": "Gewohnheit 365 Tage hintereinander abschließen",
+  "points100Title": "Erste 100 Punkte",
+  "points100Desc": "100 Punkte sammeln",
+  "points500Title": "500 Punkte",
+  "points500Desc": "500 Punkte sammeln",
+  "points1000Title": "1000 Punkte",
+  "points1000Desc": "1000 Punkte sammeln",
+  "points5000Title": "5000 Punkte Meister",
+  "points5000Desc": "5000 Punkte sammeln",
+  "habits5Title": "5 Gewohnheiten",
+  "habits5Desc": "5 verschiedene Gewohnheiten erstellen",
+  "habits10Title": "10 Gewohnheiten",
+  "habits10Desc": "10 verschiedene Gewohnheiten erstellen",
+  "habits25Title": "Gewohnheitssammler",
+  "habits25Desc": "25 verschiedene Gewohnheiten erstellen",
+  "posts10Title": "Erste 10 Beiträge",
+  "posts10Desc": "10 Beiträge teilen",
+  "posts50Title": "Sozialer Schmetterling",
+  "posts50Desc": "50 Beiträge teilen",
+  "likes100Title": "Beliebt",
+  "likes100Desc": "100 Likes erhalten",
+  "comments50Title": "Gesprächig",
+  "comments50Desc": "50 Kommentare machen",
+  "earlyBirdTitle": "Frühaufsteher",
+  "earlyBirdDesc": "30 Gewohnheiten vor 6 Uhr morgens abschließen",
+  "nightOwlTitle": "Nachteule",
+  "nightOwlDesc": "30 Gewohnheiten nach 22 Uhr abschließen",
+  "weekendWarriorTitle": "Wochenendkrieger",
+  "weekendWarriorDesc": "Gewohnheiten an 4 Wochenenden hintereinander abschließen",
+  "perfectWeekTitle": "Perfekte Woche",
+  "perfectWeekDesc": "Alle Gewohnheiten in einer Woche abschließen"
 }

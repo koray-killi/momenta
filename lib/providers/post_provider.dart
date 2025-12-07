@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:path_provider/path_provider.dart';
 import '../models/post.dart';
 import '../models/comment.dart';
 import '../models/user_profile.dart';
@@ -52,7 +55,7 @@ class PostProvider extends ChangeNotifier {
   // Create a new post
   Future<void> createPost({
     required String content,
-    String? imageUrl,
+    File? imageFile,
     String? habitTitle,
     int habitStreak = 0,
   }) async {
@@ -67,22 +70,108 @@ class PostProvider extends ChangeNotifier {
         throw Exception('User not logged in');
       }
       
+      // Compress and convert image to base64 if provided
+      String? imageUrl;
+      if (imageFile != null) {
+        try {
+          if (kDebugMode) {
+            print('Processing image...');
+            print('Original file path: ${imageFile.path}');
+            print('Original file size: ${await imageFile.length()} bytes (${(await imageFile.length() / 1024).toStringAsFixed(1)} KB)');
+          }
+          
+          // Compress image aggressively to fit in Firestore
+          final dir = await getTemporaryDirectory();
+          final targetPath = '${dir.path}/compressed_${DateTime.now().millisecondsSinceEpoch}.jpg';
+          
+          // Try different quality levels until we get a small enough file
+          int quality = 60;
+          File? compressedFile;
+          
+          while (quality > 10) {
+            final result = await FlutterImageCompress.compressAndGetFile(
+              imageFile.absolute.path,
+              targetPath,
+              quality: quality,
+              minWidth: 800,
+              minHeight: 800,
+              format: CompressFormat.jpeg,
+            );
+            
+            if (result != null) {
+              final compressedSize = await result.length();
+              if (kDebugMode) {
+                print('Compressed at quality $quality: ${(compressedSize / 1024).toStringAsFixed(1)} KB');
+              }
+              
+              // Target: Keep base64 under 700KB (leaves room for other post data)
+              // Base64 is ~33% larger than binary, so aim for ~500KB file
+              if (compressedSize < 500000) {
+                compressedFile = File(result.path);
+                break;
+              }
+            }
+            
+            quality -= 10;
+          }
+          
+          if (compressedFile == null) {
+            throw Exception('Resim çok büyük, sıkıştırılamadı');
+          }
+          
+          // Read and encode compressed image as base64
+          final bytes = await compressedFile.readAsBytes();
+          final base64Image = base64Encode(bytes);
+          
+          // Store as data URL
+          imageUrl = 'data:image/jpeg;base64,$base64Image';
+          
+          if (kDebugMode) {
+            final finalSize = await compressedFile.length();
+            print('✓ Image compressed successfully');
+            print('  Final file size: ${(finalSize / 1024).toStringAsFixed(1)} KB');
+            print('  Base64 size: ${(base64Image.length / 1024).toStringAsFixed(1)} KB');
+            print('  Compression ratio: ${((1 - finalSize / await imageFile.length()) * 100).toStringAsFixed(1)}%');
+          }
+          
+          // Clean up temporary file
+          try {
+            await compressedFile.delete();
+          } catch (e) {
+            // Ignore cleanup errors
+          }
+          
+        } catch (encodeError) {
+          if (kDebugMode) {
+            print('ERROR processing image: $encodeError');
+            print('Error type: ${encodeError.runtimeType}');
+          }
+          // Will throw error to be caught by UI layer
+          rethrow;
+        }
+      }
+      
       // Get user profile data from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final profileJson = prefs.getString('user_profile_${user.uid}');
       
       String nickname = user.displayName ?? 'Anonymous';
       String photoUrl = user.photoURL ?? '';
+      String? customBadge;
+      String? customBadgeIcon;
       
       if (profileJson != null) {
         final profile = UserProfile.fromMap(json.decode(profileJson));
         nickname = profile.nickname.isNotEmpty ? profile.nickname : nickname;
         photoUrl = profile.profilePhotoUrl ?? photoUrl;
+        customBadge = profile.customBadge;
+        customBadgeIcon = profile.customBadgeIcon;
       }
       
       if (kDebugMode) {
         print('Creating post for user: ${user.uid} ($nickname)');
         print('Habit: $habitTitle (Streak: $habitStreak)');
+        if (imageUrl != null) print('With image: $imageUrl');
       }
       
       final post = Post(
@@ -90,6 +179,8 @@ class PostProvider extends ChangeNotifier {
         userId: user.uid,
         userNickname: nickname,
         userPhotoUrl: photoUrl,
+        customBadge: customBadge,
+        customBadgeIcon: customBadgeIcon,
         content: content,
         imageUrl: imageUrl,
         habitTitle: habitTitle,
@@ -208,11 +299,15 @@ class PostProvider extends ChangeNotifier {
       
       String nickname = user.displayName ?? 'Anonymous';
       String photoUrl = user.photoURL ?? '';
+      String? customBadge;
+      String? customBadgeIcon;
       
       if (profileJson != null) {
         final profile = UserProfile.fromMap(json.decode(profileJson));
         nickname = profile.nickname.isNotEmpty ? profile.nickname : nickname;
         photoUrl = profile.profilePhotoUrl ?? photoUrl;
+        customBadge = profile.customBadge;
+        customBadgeIcon = profile.customBadgeIcon;
       }
       
       final comment = Comment(
@@ -221,6 +316,8 @@ class PostProvider extends ChangeNotifier {
         userId: user.uid,
         userNickname: nickname,
         userPhotoUrl: photoUrl,
+        customBadge: customBadge,
+        customBadgeIcon: customBadgeIcon,
         content: content,
         createdAt: DateTime.now(),
       );

@@ -1,10 +1,16 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/post_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/settings_provider.dart';
+import '../providers/user_profile_provider.dart';
 import '../models/post.dart';
 import '../widgets/user_avatar.dart';
+import '../widgets/christmas_decorative_widgets.dart';
+import '../widgets/christmas_appbar_decoration.dart';
+import '../widgets/christmas_decoration.dart';
 import 'add_post_screen.dart';
 import 'post_detail_screen.dart';
 import 'user_profile_screen.dart';
@@ -30,11 +36,41 @@ class _FeedScreenState extends State<FeedScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
     
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.feed),
-        actions: [
+    final scaffold = Scaffold(
+      backgroundColor: isChristmas ? Colors.transparent : null,
+      extendBodyBehindAppBar: false,
+      appBar: isChristmas
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(kToolbarHeight),
+              child: ChristmasAppBarDecoration(
+                appBar: AppBar(
+                  title: Text(l10n.feed),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.add_circle_outline),
+                      onPressed: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AddPostScreen(),
+                          ),
+                        );
+                        // Reload posts if a new post was created
+                        if (result == true && mounted) {
+                          context.read<PostProvider>().loadPosts();
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : AppBar(
+              title: Text(l10n.feed),
+              actions: [
           IconButton(
             icon: const Icon(Icons.add_circle_outline),
             onPressed: () async {
@@ -128,6 +164,14 @@ class _FeedScreenState extends State<FeedScreen> {
         },
       ),
     );
+    
+    if (isChristmas) {
+      return Container(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: ChristmasDecoration(child: scaffold),
+      );
+    }
+    return scaffold;
   }
 }
 
@@ -157,29 +201,56 @@ class _PostCard extends StatelessWidget {
   }
 
   Widget _buildPostCard(BuildContext context, Post post, bool isLiked, String currentUserId, PostProvider postProvider) {
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
+    final userProfileProvider = Provider.of<UserProfileProvider>(context);
+    
+    // Get current profile photo for the current user's posts
+    final displayPhotoUrl = post.userId == currentUserId 
+        ? userProfileProvider.profile?.profilePhotoUrl 
+        : post.userPhotoUrl;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: InkWell(
-        onTap: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => PostDetailScreen(post: post),
-            ),
-          );
-          // Reload posts after returning from detail screen
-          postProvider.loadPosts();
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // User info header
-              Row(
-                children: [
-                  GestureDetector(
+    final cardChild = InkWell(
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PostDetailScreen(post: post),
+          ),
+        );
+        // Reload posts after returning from detail screen
+        postProvider.loadPosts();
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // User info header
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => UserProfileScreen(
+                          userId: post.userId,
+                          userNickname: post.userNickname,
+                          userPhotoUrl: displayPhotoUrl,
+                        ),
+                      ),
+                    );
+                  },
+                  child: UserAvatar(
+                    photoUrl: displayPhotoUrl,
+                    userName: post.userNickname,
+                    radius: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GestureDetector(
                     onTap: () {
                       Navigator.push(
                         context,
@@ -192,211 +263,270 @@ class _PostCard extends StatelessWidget {
                         ),
                       );
                     },
-                    child: UserAvatar(
-                      photoUrl: post.userPhotoUrl,
-                      userName: post.userNickname,
-                      radius: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => UserProfileScreen(
-                              userId: post.userId,
-                              userNickname: post.userNickname,
-                              userPhotoUrl: post.userPhotoUrl,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            post.userNickname,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                          Text(
-                            timeago.format(post.createdAt),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Delete button for own posts
-                  if (post.userId == currentUserId)
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Delete Post'),
-                            content: const Text(
-                                'Are you sure you want to delete this post?'),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Cancel'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              post.userNickname,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
                               ),
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Delete'),
+                            ),
+                            if (post.customBadge != null) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      post.customBadgeIcon ?? '⭐',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      post.customBadge!,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
-                          ),
-                        );
-
-                        if (confirm == true) {
-                          await postProvider.deletePost(post.id);
-                        }
-                      },
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              
-              // Habit badge if exists
-              if (post.habitTitle != null && post.habitTitle!.isNotEmpty)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white.withOpacity(0.15)
-                        : Theme.of(context).primaryColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white.withOpacity(0.3)
-                          : Theme.of(context).primaryColor.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.emoji_events,
-                        size: 18,
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white.withOpacity(0.9)
-                            : Theme.of(context).primaryColor,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        post.habitTitle!,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white.withOpacity(0.95)
-                              : Theme.of(context).primaryColor,
+                          ],
                         ),
-                      ),
-                      if (post.habitStreak > 0) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).brightness == Brightness.dark
-                                ? Colors.orange.withOpacity(0.3)
-                                : Colors.orange.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '🔥 ${post.habitStreak} gün',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.orange.shade300
-                                  : Colors.orange.shade700,
-                            ),
+                        Text(
+                          timeago.format(post.createdAt),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                ),
-              
-              // Post content
-              Text(
-                post.content,
-                style: const TextStyle(fontSize: 15),
-              ),
-              
-              // Post image if exists
-              if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      post.imageUrl!,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 200,
-                          color: Colors.grey[200],
-                          child: const Center(
-                            child: Icon(Icons.broken_image, size: 48),
-                          ),
-                        );
-                      },
                     ),
                   ),
                 ),
-              
-              const SizedBox(height: 12),
-              const Divider(height: 1),
-              const SizedBox(height: 4),
-              
-              // Action buttons
-              Row(
-                children: [
+                // Delete button for own posts
+                if (post.userId == currentUserId)
                   IconButton(
-                    icon: Icon(
-                      isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : null,
-                    ),
-                    onPressed: () => postProvider.toggleLike(post.id),
-                  ),
-                  Text('${post.likes.length}'),
-                  const SizedBox(width: 16),
-                  IconButton(
-                    icon: const Icon(Icons.comment_outlined),
+                    icon: const Icon(Icons.delete_outline),
                     onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => PostDetailScreen(post: post),
+                      final l10n = AppLocalizations.of(context)!;
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(l10n.deletePost),
+                          content: Text(l10n.deletePostConfirm),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: Text(l10n.cancel),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text(l10n.delete),
+                            ),
+                          ],
                         ),
                       );
-                      // Reload posts after returning from detail screen
-                      postProvider.loadPosts();
+
+                      if (confirm == true) {
+                        await postProvider.deletePost(post.id);
+                      }
                     },
                   ),
-                  Text('${post.commentCount}'),
-                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            
+            // Habit badge if exists
+            if (post.habitTitle != null && post.habitTitle!.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white.withOpacity(0.15)
+                      : Theme.of(context).primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white.withOpacity(0.3)
+                        : Theme.of(context).primaryColor.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.emoji_events,
+                      size: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white.withOpacity(0.9)
+                          : Theme.of(context).primaryColor,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      post.habitTitle!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white.withOpacity(0.7)
+                            : Theme.of(context).primaryColor.withOpacity(0.8),
+                      ),
+                    ),
+                    if (post.habitStreak > 0) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.orange.withOpacity(0.3)
+                              : Colors.orange.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '🔥 ${post.habitStreak} gün',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? Colors.orange.shade300
+                                : Colors.orange.shade700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
-          ),
+            
+            // Post content
+            Text(
+              post.content,
+              style: const TextStyle(fontSize: 15),
+            ),
+            
+            // Post image if exists
+            if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: _buildPostImage(post.imageUrl!),
+                ),
+              ),
+            
+            const SizedBox(height: 12),
+            const Divider(height: 1),
+            const SizedBox(height: 4),
+            
+            // Action buttons
+            Row(
+              children: [
+                IconButton(
+                  icon: Icon(
+                    isLiked ? Icons.favorite : Icons.favorite_border,
+                    color: isLiked ? Colors.red : null,
+                  ),
+                  onPressed: () => postProvider.toggleLike(post.id),
+                ),
+                Text('${post.likes.length}'),
+                const SizedBox(width: 16),
+                IconButton(
+                  icon: const Icon(Icons.comment_outlined),
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PostDetailScreen(post: post),
+                      ),
+                    );
+                    // Reload posts after returning from detail screen
+                    postProvider.loadPosts();
+                  },
+                ),
+                Text('${post.commentCount}'),
+              ],
+            ),
+          ],
         ),
       ),
     );
+    
+    if (isChristmas) {
+      return ChristmasCard(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: cardChild,
+      );
+    }
+    
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: cardChild,
+    );
+  }
+
+  Widget _buildPostImage(String imageUrl) {
+    // Check if it's a base64 image (data URL)
+    if (imageUrl.startsWith('data:image')) {
+      try {
+        final base64String = imageUrl.split(',')[1];
+        final bytes = base64Decode(base64String);
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              height: 200,
+              color: Colors.grey[200],
+              child: const Center(
+                child: Icon(Icons.broken_image, size: 48),
+              ),
+            );
+          },
+        );
+      } catch (e) {
+        return Container(
+          height: 200,
+          color: Colors.grey[200],
+          child: const Center(
+            child: Icon(Icons.broken_image, size: 48),
+          ),
+        );
+      }
+    } else {
+      // Regular network image URL
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            height: 200,
+            color: Colors.grey[200],
+            child: const Center(
+              child: Icon(Icons.broken_image, size: 48),
+            ),
+          );
+        },
+      );
+    }
   }
 }

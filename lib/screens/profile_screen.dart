@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'dart:convert';
 import '../l10n/app_localizations.dart';
+import '../widgets/christmas_decoration.dart';
 import '../providers/auth_provider.dart';
 import '../providers/user_profile_provider.dart';
 import '../providers/habit_provider.dart';
+import '../providers/settings_provider.dart';
+import '../widgets/christmas_decorative_widgets.dart';
+import '../widgets/christmas_appbar_decoration.dart';
 import '../services/achievement_service.dart';
 import '../widgets/user_avatar.dart';
 import 'edit_profile_screen.dart';
@@ -17,11 +22,86 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
     
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.profile),
-        actions: [
+    final scaffold = Scaffold(
+      backgroundColor: isChristmas ? Colors.transparent : null,
+      appBar: isChristmas
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(kToolbarHeight),
+              child: ChristmasAppBarDecoration(
+                appBar: AppBar(
+                  title: Text(l10n.profile),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.settings),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SettingsScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.edit),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const EditProfileScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.logout),
+                      onPressed: () async {
+                        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+                        
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(l10n.signOut),
+                            content: Text(l10n.signOutConfirm),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text(l10n.cancel),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  Navigator.pop(context);
+                                  
+                                  // Clear all user data
+                                  final habitProvider = Provider.of<HabitProvider>(context, listen: false);
+                                  habitProvider.clearHabits();
+                                  
+                                  await authProvider.signOut();
+                                  
+                                  if (context.mounted) {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                                      (route) => false,
+                                    );
+                                  }
+                                },
+                                child: Text(l10n.signOut),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : AppBar(
+              title: Text(l10n.profile),
+              actions: [
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
@@ -51,30 +131,38 @@ class ProfileScreen extends StatelessWidget {
               
               showDialog(
                 context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Sign Out'),
-                  content: const Text('Are you sure you want to sign out?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(l10n.cancel),
-                    ),
-                    TextButton(
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        await authProvider.signOut();
-                        
-                        if (context.mounted) {
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(builder: (_) => const LoginScreen()),
-                            (route) => false,
-                          );
-                        }
-                      },
-                      child: const Text('Sign Out'),
-                    ),
-                  ],
-                ),
+                builder: (context) {
+                  final l10n = AppLocalizations.of(context)!;
+                  return AlertDialog(
+                    title: Text(l10n.signOut),
+                    content: Text(l10n.signOutConfirm),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(l10n.cancel),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          Navigator.pop(context);
+                          
+                          // Clear all user data
+                          final habitProvider = Provider.of<HabitProvider>(context, listen: false);
+                          habitProvider.clearHabits();
+                          
+                          await authProvider.signOut();
+                          
+                          if (context.mounted) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(builder: (_) => const LoginScreen()),
+                              (route) => false,
+                            );
+                          }
+                        },
+                        child: Text(l10n.signOut),
+                      ),
+                    ],
+                  );
+                },
               );
             },
           ),
@@ -122,47 +210,43 @@ class ProfileScreen extends StatelessWidget {
                             : null,
                       ),
                       child: profile.bannerUrl != null && profile.bannerUrl!.isNotEmpty
-                          ? Image.network(
-                              profile.bannerUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        Theme.of(context).colorScheme.primary,
-                                        Theme.of(context).colorScheme.secondary,
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
+                          ? (profile.bannerUrl!.startsWith('data:image')
+                              ? Image.memory(
+                                  base64Decode(profile.bannerUrl!.split(',')[1]),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Theme.of(context).colorScheme.primary,
+                                            Theme.of(context).colorScheme.secondary,
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                )
+                              : Image.network(
+                                  profile.bannerUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Theme.of(context).colorScheme.primary,
+                                            Theme.of(context).colorScheme.secondary,
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ))
                           : null,
                     ),
                     
-                    // Edit Banner Button
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: IconButton.filled(
-                        icon: const Icon(Icons.camera_alt, size: 20),
-                        onPressed: () async {
-                          final result = await profileProvider.uploadBanner();
-                          if (context.mounted) {
-                            if (result != null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Banner başarıyla güncellendi!')),
-                              );
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Banner yüklenemedi')),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ),
+
                     
                     // Profile Photo (centered, overlapping)
                     Positioned(
@@ -191,12 +275,54 @@ class ProfileScreen extends StatelessWidget {
                 
                 const SizedBox(height: 60),
                 
-                // Nickname
-                Text(
-                  profile.nickname.isEmpty ? l10n.enterNickname : profile.nickname,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                // Nickname with Badge
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      profile.nickname.isEmpty ? l10n.enterNickname : profile.nickname,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (profile.customBadge != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.orange.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              profile.customBadgeIcon ?? '⭐',
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              profile.customBadge!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 
                 const SizedBox(height: 8),
@@ -242,7 +368,7 @@ class ProfileScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  '🏆 Rozetler (${achievements.length})',
+                                  '🏆 ${l10n.badges} (${achievements.length})',
                                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -256,7 +382,7 @@ class ProfileScreen extends StatelessWidget {
                                       ),
                                     );
                                   },
-                                  child: const Text('Tümü'),
+                                  child: Text(l10n.all),
                                 ),
                               ],
                             ),
@@ -266,7 +392,7 @@ class ProfileScreen extends StatelessWidget {
                               ? Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                                   child: Text(
-                                    'Henüz rozet kazanmadınız. Alışkanlıklarınızı tamamlayarak rozetler kazanın!',
+                                    l10n.noBadgesYet,
                                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       color: Colors.grey,
                                       fontStyle: FontStyle.italic,
@@ -322,53 +448,64 @@ class ProfileScreen extends StatelessWidget {
                 ],
                 
                 // Stats Card
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.secondary,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                Builder(
+                  builder: (context) {
+                    final settingsProvider = Provider.of<SettingsProvider>(context);
+                    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
+                    
+                    final statsCard = Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Theme.of(context).colorScheme.primary,
+                              Theme.of(context).colorScheme.secondary,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.auto_awesome,
+                              size: 48,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              '${profile.totalMoments}',
+                              style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.moments,
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: Colors.white.withOpacity(0.9),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.auto_awesome,
-                          size: 48,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          '${profile.totalMoments}',
-                          style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.moments,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.white.withOpacity(0.9),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                    );
+                    
+                    return isChristmas
+                        ? ChristmasCard(child: statsCard)
+                        : statsCard;
+                  },
                 ),
                 
                 const SizedBox(height: 40),
@@ -409,6 +546,14 @@ class ProfileScreen extends StatelessWidget {
         },
       ),
     );
+    
+    if (isChristmas) {
+      return Container(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: ChristmasDecoration(child: scaffold),
+      );
+    }
+    return scaffold;
   }
   
   int _calculateAge(DateTime birthdate) {
@@ -449,7 +594,10 @@ class _InfoTile extends StatelessWidget {
   
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
+    
+    final infoTile = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainer,
@@ -493,5 +641,9 @@ class _InfoTile extends StatelessWidget {
         ],
       ),
     );
+    
+    return isChristmas
+        ? ChristmasCard(child: infoTile)
+        : infoTile;
   }
 }

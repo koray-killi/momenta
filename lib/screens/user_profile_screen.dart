@@ -2,10 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 import 'dart:convert';
 import '../widgets/user_avatar.dart';
 import '../models/user_profile.dart';
 import '../services/achievement_service.dart';
+import '../providers/settings_provider.dart';
+import '../widgets/christmas_decorative_widgets.dart';
 
 class UserProfileScreen extends StatelessWidget {
   final String userId;
@@ -166,16 +169,6 @@ class UserProfileScreen extends StatelessWidget {
                 
                 const SizedBox(height: 60),
                 
-                // Username
-                Text(
-                  userNickname,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                
-                const SizedBox(height: 8),
-                
                 // User Profile Info
                 FutureBuilder<UserProfile?>(
                   future: _loadUserProfile(userId),
@@ -184,6 +177,58 @@ class UserProfileScreen extends StatelessWidget {
                       final userProfile = profileSnapshot.data!;
                       return Column(
                         children: [
+                          // Username with Badge
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                userNickname,
+                                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (userProfile.customBadge != null) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.orange.withOpacity(0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        userProfile.customBadgeIcon ?? '⭐',
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        userProfile.customBadge!,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          
+                          const SizedBox(height: 8),
+                          
                           // Registration date
                           Text(
                             'Üyelik: ${userProfile.createdAt.day}/${userProfile.createdAt.month}/${userProfile.createdAt.year}',
@@ -306,29 +351,53 @@ class UserProfileScreen extends StatelessWidget {
                 ),
                 
                 // Stats Cards
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _StatCard(
-                          icon: Icons.article,
-                          title: 'Gönderi',
-                          value: postCount.toString(),
-                          color: Colors.blue,
-                        ),
+                Consumer<SettingsProvider>(
+                  builder: (context, settingsProvider, _) {
+                    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
+                    
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: isChristmas
+                                ? ChristmasCard(
+                                    child: _StatCard(
+                                      icon: Icons.article,
+                                      title: 'Gönderi',
+                                      value: postCount.toString(),
+                                      color: Colors.blue,
+                                    ),
+                                  )
+                                : _StatCard(
+                                    icon: Icons.article,
+                                    title: 'Gönderi',
+                                    value: postCount.toString(),
+                                    color: Colors.blue,
+                                  ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: isChristmas
+                                ? ChristmasCard(
+                                    child: _StatCard(
+                                      icon: Icons.favorite,
+                                      title: 'Beğeni',
+                                      value: totalLikes.toString(),
+                                      color: Colors.red,
+                                    ),
+                                  )
+                                : _StatCard(
+                                    icon: Icons.favorite,
+                                    title: 'Beğeni',
+                                    value: totalLikes.toString(),
+                                    color: Colors.red,
+                                  ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _StatCard(
-                          icon: Icons.favorite,
-                          title: 'Beğeni',
-                          value: totalLikes.toString(),
-                          color: Colors.red,
-                        ),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 
                 const SizedBox(height: 40),
@@ -348,21 +417,23 @@ class UserProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: posts.length > 5 ? 5 : posts.length,
-                    itemBuilder: (context, index) {
-                      final postDoc = posts[index];
-                      final postData = postDoc.data() as Map<String, dynamic>;
-                      final content = postData['content'] ?? '';
-                      final createdAt = (postData['createdAt'] as Timestamp?)?.toDate();
-                      final likes = (postData['likes'] as List?)?.length ?? 0;
-                      final comments = postData['commentCount'] ?? 0;
+                  Consumer<SettingsProvider>(
+                    builder: (context, settingsProvider, _) {
+                      final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
                       
-                      return Card(
-                        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-                        child: Padding(
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: posts.length > 5 ? 5 : posts.length,
+                        itemBuilder: (context, index) {
+                          final postDoc = posts[index];
+                          final postData = postDoc.data() as Map<String, dynamic>;
+                          final content = postData['content'] ?? '';
+                          final createdAt = (postData['createdAt'] as Timestamp?)?.toDate();
+                          final likes = (postData['likes'] as List?)?.length ?? 0;
+                          final comments = postData['commentCount'] ?? 0;
+                          
+                          final postContent = Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,11 +460,24 @@ class UserProfileScreen extends StatelessWidget {
                                       '${createdAt.day}/${createdAt.month}/${createdAt.year}',
                                       style: TextStyle(fontSize: 11, color: Colors.grey[600]),
                                     ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                          
+                          if (isChristmas) {
+                            return ChristmasCard(
+                              margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+                              child: postContent,
+                            );
+                          }
+                          
+                          return Card(
+                            margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+                            child: postContent,
+                          );
+                        },
                       );
                     },
                   ),

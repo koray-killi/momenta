@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/christmas_decoration.dart';
 import '../providers/habit_provider.dart';
+import '../providers/settings_provider.dart';
+import '../widgets/christmas_decorative_widgets.dart';
+import '../widgets/christmas_appbar_decoration.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -9,16 +13,48 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
     
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-      ),
+    final scaffold = Scaffold(
+      backgroundColor: isChristmas ? Colors.transparent : null,
+      appBar: isChristmas
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(kToolbarHeight),
+              child: ChristmasAppBarDecoration(
+                appBar: AppBar(
+                  title: Text(l10n.appTitle),
+                ),
+              ),
+            )
+          : AppBar(
+              title: Text(l10n.appTitle),
+            ),
       body: Consumer<HabitProvider>(
         builder: (context, habitProvider, child) {
           final todayHabits = habitProvider.getTodayHabits();
           final totalMoments = habitProvider.getTotalMoments();
           final totalHabits = habitProvider.habits.length;
+
+          final welcomeCard = Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.hello,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  todayHabits.isEmpty && totalHabits > 0
+                      ? l10n.allHabitsCompleted
+                      : l10n.habitsWaitingToday(todayHabits.length),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          );
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -26,27 +62,10 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Welcome Card
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Merhaba! 👋',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          todayHabits.isEmpty && totalHabits > 0
-                              ? 'Tüm alışkanlıklar tamamlandı! 🎉'
-                              : 'Bugün ${todayHabits.length} alışkanlık seni bekliyor',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                if (isChristmas)
+                  ChristmasCard(child: welcomeCard)
+                else
+                  Card(child: welcomeCard),
                 const SizedBox(height: 16),
 
                 // Stats Cards
@@ -75,7 +94,7 @@ class HomeScreen extends StatelessWidget {
 
                 // Today's Habits
                 Text(
-                  'Bugünün Alışkanlıkları',
+                  l10n.todaysHabits,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
@@ -94,8 +113,8 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           Text(
                             totalHabits == 0
-                                ? 'Henüz alışkanlık eklemediniz'
-                                : 'Tüm alışkanlıklar tamamlandı! 🎉',
+                                ? l10n.noHabitsYet
+                                : l10n.allHabitsCompleted,
                             style: Theme.of(context).textTheme.titleMedium,
                             textAlign: TextAlign.center,
                           ),
@@ -104,23 +123,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                   )
                 else
-                  ...habitProvider.habits.map((habit) {
-                    final isCompletedToday = habit.lastCompletedAt != null &&
-                        habit.lastCompletedAt!.year == DateTime.now().year &&
-                        habit.lastCompletedAt!.month == DateTime.now().month &&
-                        habit.lastCompletedAt!.day == DateTime.now().day;
-                    
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
+                  ...todayHabits.map((habit) {
+                    final habitCard = ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: isCompletedToday
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.surface,
-                          child: isCompletedToday
-                              ? const Icon(Icons.check, color: Colors.white)
-                              : Icon(Icons.circle_outlined, 
-                                  color: Theme.of(context).colorScheme.primary),
+                          backgroundColor: Theme.of(context).colorScheme.surface,
+                          child: Icon(Icons.circle_outlined, 
+                              color: Theme.of(context).colorScheme.primary),
                         ),
                         title: Text(habit.name),
                         subtitle: Text(habit.goalDescription),
@@ -146,15 +154,19 @@ class HomeScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        onTap: () {
-                          if (isCompletedToday) {
-                            habitProvider.uncompleteHabit(habit.id);
-                          } else {
-                            habitProvider.completeHabit(habit.id);
-                          }
-                        },
-                      ),
+                      onTap: () {
+                        habitProvider.completeHabit(habit.id);
+                      },
                     );
+                    return isChristmas
+                        ? ChristmasCard(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: habitCard,
+                          )
+                        : Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: habitCard,
+                          );
                   }),
               ],
             ),
@@ -162,6 +174,14 @@ class HomeScreen extends StatelessWidget {
         },
       ),
     );
+    
+    if (isChristmas) {
+      return Container(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: ChristmasDecoration(child: scaffold),
+      );
+    }
+    return scaffold;
   }
 }
 
@@ -180,28 +200,31 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 32),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+    final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
+    
+    final content = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 32),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ),
     );
+    
+    return isChristmas ? ChristmasCard(child: content) : Card(child: content);
   }
 }
 

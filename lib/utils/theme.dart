@@ -36,6 +36,18 @@ class AppTheme {
   static const Color colorfulSurface = Color(0xFF16213E);
   static const Color colorfulSuccess = Color(0xFF2ECC71);
 
+  // Christmas Theme Colors - Modern, Minimal, Warm
+  static const Color christmasPastelRed = Color(0xFFE8A5A5);
+  static const Color christmasPastelGreen = Color(0xFFA8D5BA);
+  static const Color christmasGold = Color(0xFFD4AF37);
+  static const Color christmasWhite = Color(0xFFFAFAFA);
+  static const Color christmasLightGrey = Color(0xFFE8E8E8);
+  static const Color christmasNavyBlue = Color(0xFF1B2845);
+  static const Color christmasDarkBlue = Color(0xFF0F1B2E);
+  static const Color christmasSoftGold = Color(0xFFEFDCC8);
+  static const Color christmasAccentRed = Color(0xFFD99A9A);
+  static const Color christmasAccentGreen = Color(0xFF95C9A7);
+
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
@@ -547,6 +559,285 @@ class AppTheme {
       dividerTheme: DividerThemeData(
         color: textSecondary.withOpacity(0.15),
         thickness: 1,
+      ),
+    );
+  }
+
+  static ThemeData get christmasTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: christmasNavyBlue,
+      
+      colorScheme: ColorScheme.dark(
+        primary: christmasPastelRed,
+        secondary: christmasPastelGreen,
+        tertiary: christmasGold,
+        surface: christmasDarkBlue,
+        error: christmasAccentRed,
+        onPrimary: christmasWhite,
+        onSecondary: christmasNavyBlue,
+        onSurface: christmasWhite,
+        onError: christmasWhite,
+        outline: christmasSoftGold.withOpacity(0.3),
+      ),
+
+      textTheme: GoogleFonts.interTextTheme(
+        ThemeData.dark().textTheme.copyWith(
+          displayLarge: const TextStyle(
+            color: christmasWhite,
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -0.5,
+          ),
+          displayMedium: const TextStyle(
+            color: christmasWhite,
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -0.5,
+          ),
+          displaySmall: const TextStyle(
+            color: christmasWhite,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+          headlineMedium: const TextStyle(
+            color: christmasWhite,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+          titleLarge: const TextStyle(
+            color: christmasWhite,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+          titleMedium: const TextStyle(
+            color: christmasWhite,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+          bodyLarge: const TextStyle(
+            color: christmasWhite,
+            fontSize: 16,
+            fontWeight: FontWeight.normal,
+          ),
+          bodyMedium: const TextStyle(
+            color: christmasWhite,
+            fontSize: 14,
+            fontWeight: FontWeight.normal,
+          ),
+          bodySmall: TextStyle(
+            color: christmasWhite.withOpacity(0.7),
+            fontSize: 12,
+            fontWeight: FontWeight.normal,
+          ),
+        ),
+      ),
+
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        backgroundColor: christmasDarkBlue,
+        foregroundColor: christmasWhite,
+        centerTitle: false,
+        titleTextStyle: GoogleFonts.inter(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: christmasWhite,
+        ),
+        iconTheme: const IconThemeData(color: christmasWhite),
+      ),
+
+      cardTheme: CardThemeData(
+        color: christmasDarkBlue,
+        elevation: 2,
+        shadowColor: christmasGold.withOpacity(0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: christmasSoftGold.withOpacity(0.2),
+            width: 1,
+          ),
+        ),
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      ),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: christmasPastelRed,
+          foregroundColor: christmasWhite,
+          elevation: 0,
+          shadowColor: christmasGold.withOpacity(0.3),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: christmasGold.withOpacity(0.3),
+              width: 1,
+            ),
+          ),
+          textStyle: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: christmasPastelGreen,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          textStyle: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: christmasPastelRed,
+        foregroundColor: christmasWhite,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: christmasGold.withOpacity(0.5),
+            width: 2,
+          ),
+        ),
+      ),
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: christmasDarkBlue,
+        hintStyle: TextStyle(
+          color: christmasWhite.withOpacity(0.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: christmasSoftGold.withOpacity(0.3),
+            width: 1,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: christmasSoftGold.withOpacity(0.3),
+            width: 1,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: christmasGold,
+            width: 2,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: christmasAccentRed,
+            width: 1,
+          ),
+        ),
+      ),
+
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: christmasDarkBlue,
+        selectedItemColor: christmasPastelRed,
+        unselectedItemColor: christmasWhite.withOpacity(0.6),
+        type: BottomNavigationBarType.fixed,
+        elevation: 8,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+
+      chipTheme: ChipThemeData(
+        backgroundColor: christmasDarkBlue,
+        selectedColor: christmasPastelGreen,
+        labelStyle: const TextStyle(color: christmasWhite),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: christmasSoftGold.withOpacity(0.3),
+            width: 1,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: christmasDarkBlue,
+        elevation: 8,
+        shadowColor: christmasGold.withOpacity(0.2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: christmasSoftGold.withOpacity(0.3),
+            width: 1,
+          ),
+        ),
+        titleTextStyle: GoogleFonts.inter(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: christmasWhite,
+        ),
+        contentTextStyle: GoogleFonts.inter(
+          fontSize: 14,
+          color: christmasWhite,
+        ),
+      ),
+
+      dividerTheme: DividerThemeData(
+        color: christmasSoftGold.withOpacity(0.2),
+        thickness: 1,
+        space: 16,
+      ),
+
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: christmasGold,
+        circularTrackColor: christmasLightGrey,
+        linearTrackColor: christmasLightGrey,
+      ),
+
+      iconTheme: const IconThemeData(
+        color: christmasWhite,
+        size: 24,
+      ),
+
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+          if (states.contains(WidgetState.selected)) {
+            return christmasGold;
+          }
+          return christmasLightGrey;
+        }),
+        trackColor: WidgetStateProperty.resolveWith<Color>((states) {
+          if (states.contains(WidgetState.selected)) {
+            return christmasPastelGreen;
+          }
+          return christmasWhite.withOpacity(0.3);
+        }),
+      ),
+
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+          if (states.contains(WidgetState.selected)) {
+            return christmasPastelRed;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(christmasWhite),
+        side: BorderSide(
+          color: christmasSoftGold.withOpacity(0.5),
+          width: 2,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+        ),
       ),
     );
   }

@@ -86,5 +86,108 @@
   "themeLight": "Aydınlık",
   "themeLightDesc": "Klasik açık tema",
   "themeColorful": "Renkli",
-  "themeColorfulDesc": "Canlı ve uyumlu renkler"
+  "themeColorfulDesc": "Canlı ve uyumlu renkler",
+  
+  "hello": "Merhaba! 👋",
+  "allHabitsCompleted": "Tüm alışkanlıklar tamamlandı! 🎉",
+  "habitsWaitingToday": "Bugün {count} alışkanlık seni bekliyor",
+  "@habitsWaitingToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaysHabits": "Bugünün Alışkanlıkları",
+  "noHabitsYet": "Henüz alışkanlık eklemediniz",
+  "workCompleted": "✅ Çalışma Tamamlandı!",
+  "breakOver": "✅ Mola Bitti!",
+  "breakFinished": "Mola Bitti!",
+  "workSessionCompleted": "Çalışma Süresi Tamamlandı!",
+  "deleteMultipleHabits": "{count} alışkanlık silinecek. Emin misiniz?",
+  "@deleteMultipleHabits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selected": "seçildi",
+  
+  "uploadingPhoto": "Fotoğraf yükleniyor...",
+  "bannerUploadFailed": "Banner yüklenemedi. Lütfen daha küçük bir resim seçin.",
+  "signOut": "Çıkış Yap",
+  "signOutConfirm": "Çıkış yapmak istediğinizden emin misiniz?",
+  "deletePost": "Gönderiyi Sil",
+  "deletePostConfirm": "Bu gönderiyi silmek istediğinizden emin misiniz?",
+  "addBanner": "Banner Ekle ({width}x{height})",
+  "@addBanner": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "themeChristmas": "🎄 Yılbaşı",
+  "themeChristmasDesc": "Modern ve sıcak yılbaşı atmosferi",
+  "giveBadge": "Rozet Ver",
+  "removeBadge": "Rozeti Kaldır",
+  "badgeName": "Rozet Adı",
+  "badgeIcon": "İkon (emoji)",
+  "badgeGiven": "Rozet verildi!",
+  "badgeRemoved": "Rozet kaldırıldı!",
+  "give": "Ver",
+  "ban": "Banla",
+  "unban": "Banı Kaldır",
+  "badges": "Rozetler",
+  "all": "Tümü",
+  "noBadgesYet": "Henüz rozet kazanmadınız. Alışkanlıklarınızı tamamlayarak rozetler kazanın!",
+  "totalBadges": "Toplam Rozet",
+  "earned": "Kazanılan",
+  "streakBadges": "Streak Rozetleri",
+  "pointBadges": "Puan Rozetleri",
+  "habitBadges": "Habit Rozetleri",
+  "socialBadges": "Sosyal Rozetler",
+  "specialBadges": "Özel Rozetler",
+  "streak7Title": "7 Günlük Seri",
+  "streak7Desc": "Habiti 7 gün üst üste tamamla",
+  "streak30Title": "30 Günlük Seri",
+  "streak30Desc": "Habiti 30 gün üst üste tamamla",
+  "streak100Title": "100 Günlük Seri",
+  "streak100Desc": "Habiti 100 gün üst üste tamamla",
+  "streak365Title": "Yıllık Seri",
+  "streak365Desc": "Habiti 365 gün üst üste tamamla",
+  "points100Title": "İlk 100 Puan",
+  "points100Desc": "100 puan topla",
+  "points500Title": "500 Puan",
+  "points500Desc": "500 puan topla",
+  "points1000Title": "1000 Puan",
+  "points1000Desc": "1000 puan topla",
+  "points5000Title": "5000 Puan Ustасı",
+  "points5000Desc": "5000 puan topla",
+  "habits5Title": "5 Habit",
+  "habits5Desc": "5 farklı habit oluştur",
+  "habits10Title": "10 Habit",
+  "habits10Desc": "10 farklı habit oluştur",
+  "habits25Title": "Habit Koleksiyoncusu",
+  "habits25Desc": "25 farklı habit oluştur",
+  "posts10Title": "İlk 10 Gönderi",
+  "posts10Desc": "10 gönderi paylaş",
+  "posts50Title": "Sosyal Kelebek",
+  "posts50Desc": "50 gönderi paylaş",
+  "likes100Title": "Popüler",
+  "likes100Desc": "100 beğeni al",
+  "comments50Title": "Konuşkan",
+  "comments50Desc": "50 yorum yap",
+  "earlyBirdTitle": "Sabah Kuşu",
+  "earlyBirdDesc": "Sabah 6'dan önce 30 habit tamamla",
+  "nightOwlTitle": "Gece Kuşu",
+  "nightOwlDesc": "Gece 10'dan sonra 30 habit tamamla",
+  "weekendWarriorTitle": "Hafta Sonu Savaşçısı",
+  "weekendWarriorDesc": "4 hafta sonu üst üste habitlerini tamamla",
+  "perfectWeekTitle": "Mükemmel Hafta",
+  "perfectWeekDesc": "Bir haftada tüm habitlerini tamamla"
 }

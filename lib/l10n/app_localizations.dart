@@ -364,6 +364,30 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get confirm;
 
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @deleteHabitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this habit?'**
+  String get deleteHabitConfirm;
+
+  /// No description provided for @customCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Category'**
+  String get customCategory;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoryName;
+
   /// No description provided for @daily.
   ///
   /// In en, this message translates to:
@@ -525,6 +549,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vibrant and harmonious colors'**
   String get themeColorfulDesc;
+
+  /// No description provided for @hello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! 👋'**
+  String get hello;
+
+  /// No description provided for @allHabitsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All habits completed! 🎉'**
+  String get allHabitsCompleted;
+
+  /// No description provided for @habitsWaitingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} habits waiting for you today'**
+  String habitsWaitingToday(int count);
+
+  /// No description provided for @todaysHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Habits'**
+  String get todaysHabits;
+
+  /// No description provided for @noHabitsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits added yet'**
+  String get noHabitsYet;
+
+  /// No description provided for @workCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Work Completed!'**
+  String get workCompleted;
+
+  /// No description provided for @breakOver.
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Break Over!'**
+  String get breakOver;
+
+  /// No description provided for @breakFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Break Finished!'**
+  String get breakFinished;
+
+  /// No description provided for @workSessionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Session Completed!'**
+  String get workSessionCompleted;
+
+  /// No description provided for @deleteMultipleHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} habits. Are you sure?'**
+  String deleteMultipleHabits(int count);
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get selected;
+
+  /// No description provided for @uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo...'**
+  String get uploadingPhoto;
+
+  /// No description provided for @bannerUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner upload failed. Please select a smaller image.'**
+  String get bannerUploadFailed;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get signOut;
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?'**
+  String get signOutConfirm;
+
+  /// No description provided for @deletePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Post'**
+  String get deletePost;
+
+  /// No description provided for @deletePostConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this post?'**
+  String get deletePostConfirm;
+
+  /// No description provided for @addBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Banner ({width}x{height})'**
+  String addBanner(String width, String height);
+
+  /// No description provided for @themeChristmas.
+  ///
+  /// In en, this message translates to:
+  /// **'🎄 Christmas'**
+  String get themeChristmas;
+
+  /// No description provided for @themeChristmasDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern and warm Christmas atmosphere'**
+  String get themeChristmasDesc;
+
+  /// No description provided for @giveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Badge'**
+  String get giveBadge;
+
+  /// No description provided for @removeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Badge'**
+  String get removeBadge;
+
+  /// No description provided for @badgeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge Name'**
+  String get badgeName;
+
+  /// No description provided for @badgeIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon (emoji)'**
+  String get badgeIcon;
+
+  /// No description provided for @badgeGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge given!'**
+  String get badgeGiven;
+
+  /// No description provided for @badgeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge removed!'**
+  String get badgeRemoved;
+
+  /// No description provided for @give.
+  ///
+  /// In en, this message translates to:
+  /// **'Give'**
+  String get give;
+
+  /// No description provided for @ban.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban'**
+  String get ban;
+
+  /// No description provided for @unban.
+  ///
+  /// In en, this message translates to:
+  /// **'Unban'**
+  String get unban;
+
+  /// No description provided for @badges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get badges;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @noBadgesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t earned any badges yet. Complete your habits to earn badges!'**
+  String get noBadgesYet;
+
+  /// No description provided for @totalBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Badges'**
+  String get totalBadges;
+
+  /// No description provided for @earned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get earned;
+
+  /// No description provided for @streakBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Badges'**
+  String get streakBadges;
+
+  /// No description provided for @pointBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Point Badges'**
+  String get pointBadges;
+
+  /// No description provided for @habitBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit Badges'**
+  String get habitBadges;
+
+  /// No description provided for @socialBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Badges'**
+  String get socialBadges;
+
+  /// No description provided for @specialBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Badges'**
+  String get specialBadges;
+
+  /// No description provided for @streak7Title.
+  ///
+  /// In en, this message translates to:
+  /// **'7 Day Streak'**
+  String get streak7Title;
+
+  /// No description provided for @streak7Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete habit 7 days in a row'**
+  String get streak7Desc;
+
+  /// No description provided for @streak30Title.
+  ///
+  /// In en, this message translates to:
+  /// **'30 Day Streak'**
+  String get streak30Title;
+
+  /// No description provided for @streak30Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete habit 30 days in a row'**
+  String get streak30Desc;
+
+  /// No description provided for @streak100Title.
+  ///
+  /// In en, this message translates to:
+  /// **'100 Day Streak'**
+  String get streak100Title;
+
+  /// No description provided for @streak100Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete habit 100 days in a row'**
+  String get streak100Desc;
+
+  /// No description provided for @streak365Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly Streak'**
+  String get streak365Title;
+
+  /// No description provided for @streak365Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete habit 365 days in a row'**
+  String get streak365Desc;
+
+  /// No description provided for @points100Title.
+  ///
+  /// In en, this message translates to:
+  /// **'First 100 Points'**
+  String get points100Title;
+
+  /// No description provided for @points100Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect 100 points'**
+  String get points100Desc;
+
+  /// No description provided for @points500Title.
+  ///
+  /// In en, this message translates to:
+  /// **'500 Points'**
+  String get points500Title;
+
+  /// No description provided for @points500Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect 500 points'**
+  String get points500Desc;
+
+  /// No description provided for @points1000Title.
+  ///
+  /// In en, this message translates to:
+  /// **'1000 Points'**
+  String get points1000Title;
+
+  /// No description provided for @points1000Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect 1000 points'**
+  String get points1000Desc;
+
+  /// No description provided for @points5000Title.
+  ///
+  /// In en, this message translates to:
+  /// **'5000 Points Master'**
+  String get points5000Title;
+
+  /// No description provided for @points5000Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect 5000 points'**
+  String get points5000Desc;
+
+  /// No description provided for @habits5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'5 Habits'**
+  String get habits5Title;
+
+  /// No description provided for @habits5Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create 5 different habits'**
+  String get habits5Desc;
+
+  /// No description provided for @habits10Title.
+  ///
+  /// In en, this message translates to:
+  /// **'10 Habits'**
+  String get habits10Title;
+
+  /// No description provided for @habits10Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create 10 different habits'**
+  String get habits10Desc;
+
+  /// No description provided for @habits25Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit Collector'**
+  String get habits25Title;
+
+  /// No description provided for @habits25Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create 25 different habits'**
+  String get habits25Desc;
+
+  /// No description provided for @posts10Title.
+  ///
+  /// In en, this message translates to:
+  /// **'First 10 Posts'**
+  String get posts10Title;
+
+  /// No description provided for @posts10Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Share 10 posts'**
+  String get posts10Desc;
+
+  /// No description provided for @posts50Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Butterfly'**
+  String get posts50Title;
+
+  /// No description provided for @posts50Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Share 50 posts'**
+  String get posts50Desc;
+
+  /// No description provided for @likes100Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get likes100Title;
+
+  /// No description provided for @likes100Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get 100 likes'**
+  String get likes100Desc;
+
+  /// No description provided for @comments50Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chatty'**
+  String get comments50Title;
+
+  /// No description provided for @comments50Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Make 50 comments'**
+  String get comments50Desc;
+
+  /// No description provided for @earlyBirdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Bird'**
+  String get earlyBirdTitle;
+
+  /// No description provided for @earlyBirdDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 30 habits before 6 AM'**
+  String get earlyBirdDesc;
+
+  /// No description provided for @nightOwlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Owl'**
+  String get nightOwlTitle;
+
+  /// No description provided for @nightOwlDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 30 habits after 10 PM'**
+  String get nightOwlDesc;
+
+  /// No description provided for @weekendWarriorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend Warrior'**
+  String get weekendWarriorTitle;
+
+  /// No description provided for @weekendWarriorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete habits 4 weekends in a row'**
+  String get weekendWarriorDesc;
+
+  /// No description provided for @perfectWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect Week'**
+  String get perfectWeekTitle;
+
+  /// No description provided for @perfectWeekDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete all habits in one week'**
+  String get perfectWeekDesc;
 }
 
 class _AppLocalizationsDelegate

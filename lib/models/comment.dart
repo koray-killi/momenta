@@ -4,6 +4,8 @@ class Comment {
   final String userId;
   final String userNickname;
   final String? userPhotoUrl;
+  final String? customBadge;
+  final String? customBadgeIcon;
   final String content;
   final DateTime createdAt;
 
@@ -13,6 +15,8 @@ class Comment {
     required this.userId,
     required this.userNickname,
     this.userPhotoUrl,
+    this.customBadge,
+    this.customBadgeIcon,
     required this.content,
     required this.createdAt,
   });
@@ -24,6 +28,8 @@ class Comment {
       'userId': userId,
       'userNickname': userNickname,
       'userPhotoUrl': userPhotoUrl,
+      'customBadge': customBadge,
+      'customBadgeIcon': customBadgeIcon,
       'content': content,
       'createdAt': createdAt.toIso8601String(),
     };
@@ -36,6 +42,8 @@ class Comment {
       userId: map['userId'] ?? '',
       userNickname: map['userNickname'] ?? '',
       userPhotoUrl: map['userPhotoUrl'],
+      customBadge: map['customBadge'],
+      customBadgeIcon: map['customBadgeIcon'],
       content: map['content'] ?? '',
       createdAt: DateTime.parse(map['createdAt']),
     );

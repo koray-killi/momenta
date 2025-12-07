@@ -93,8 +93,13 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
         
         // Format reminder time
         String? targetTime;
-        if (_reminderEnabled && _reminderTime != null) {
-          targetTime = '${_reminderTime!.hour.toString().padLeft(2, '0')}:${_reminderTime!.minute.toString().padLeft(2, '0')}';
+        if (_reminderEnabled) {
+          // Eğer reminder açıksa ama saat seçilmemişse varsayılan 09:00 kullan
+          final time = _reminderTime ?? const TimeOfDay(hour: 9, minute: 0);
+          targetTime = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+          print('DEBUG: Reminder enabled, targetTime: $targetTime');
+        } else {
+          print('DEBUG: Reminder disabled');
         }
         
         if (isEditing) {
@@ -127,8 +132,16 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
       }
       
       if (mounted) {
+        print('DEBUG: Save successful, popping screen');
         Navigator.pop(context);
       }
+      } catch (e) {
+        print('DEBUG ERROR saving habit: $e');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Hata: $e')),
+          );
+        }
       } finally {
         if (mounted) {
           setState(() {
@@ -361,13 +374,16 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
               title: Text(l10n.reminderEnabled),
               subtitle: _reminderEnabled && _reminderTime != null
                   ? Text('Hatırlatıcı: ${_reminderTime!.format(context)}')
-                  : null,
+                  : _reminderEnabled
+                      ? const Text('Hatırlatıcı: 09:00 (Varsayılan)')
+                      : null,
               value: _reminderEnabled,
               onChanged: (value) {
                 setState(() {
                   _reminderEnabled = value;
+                  // Reminder açıldığında varsayılan saat ata
                   if (value && _reminderTime == null) {
-                    _selectReminderTime();
+                    _reminderTime = const TimeOfDay(hour: 9, minute: 0);
                   }
                 });
               },

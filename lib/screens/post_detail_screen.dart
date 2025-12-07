@@ -1,9 +1,13 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/post.dart';
 import '../models/comment.dart';
 import '../providers/post_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/settings_provider.dart';
+import '../providers/user_profile_provider.dart';
+import '../widgets/christmas_decorative_widgets.dart';
 import '../widgets/user_avatar.dart';
 import 'user_profile_screen.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -80,12 +84,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.read<AuthProvider>();
     final postProvider = context.watch<PostProvider>();
+    final userProfileProvider = context.watch<UserProfileProvider>();
     final currentUserId = authProvider.user?.uid ?? '';
     
     // Get updated post from provider
     final updatedPost = postProvider.posts
         .firstWhere((p) => p.id == widget.post.id, orElse: () => widget.post);
     final isLiked = updatedPost.likes.contains(currentUserId);
+    
+    // Get current profile photo for the current user's posts
+    final displayPhotoUrl = updatedPost.userId == currentUserId 
+        ? userProfileProvider.profile?.profilePhotoUrl 
+        : updatedPost.userPhotoUrl;
 
     return Scaffold(
       appBar: AppBar(
@@ -115,13 +125,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                     builder: (context) => UserProfileScreen(
                                       userId: updatedPost.userId,
                                       userNickname: updatedPost.userNickname,
-                                      userPhotoUrl: updatedPost.userPhotoUrl,
+                                      userPhotoUrl: displayPhotoUrl,
                                     ),
                                   ),
                                 );
                               },
                               child: UserAvatar(
-                                photoUrl: updatedPost.userPhotoUrl,
+                                photoUrl: displayPhotoUrl,
                                 userName: updatedPost.userNickname,
                                 radius: 24,
                               ),
@@ -180,8 +190,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     color: Theme.of(context).brightness == Brightness.dark
-                                        ? Theme.of(context).primaryColor.withOpacity(0.9)
-                                        : Theme.of(context).primaryColor,
+                                        ? Theme.of(context).primaryColor.withOpacity(0.7)
+                                        : Theme.of(context).primaryColor.withOpacity(0.8),
                                   ),
                                 ),
                                 if (updatedPost.habitStreak > 0) ...[
@@ -208,11 +218,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             padding: const EdgeInsets.only(top: 16),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                updatedPost.imageUrl!,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                              ),
+                              child: _buildPostImage(updatedPost.imageUrl!),
                             ),
                           ),
 
@@ -272,46 +278,85 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       itemCount: _comments.length,
                       itemBuilder: (context, index) {
                         final comment = _comments[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              GestureDetector(
-                                onTap: () {
-                                  // Navigate to user profile
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => UserProfileScreen(
-                                        userId: comment.userId,
-                                        userNickname: comment.userNickname,
-                                        userPhotoUrl: comment.userPhotoUrl,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: UserAvatar(
-                                  photoUrl: comment.userPhotoUrl,
-                                  userName: comment.userNickname,
-                                  radius: 16,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          comment.userNickname,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
+                        return Consumer<SettingsProvider>(
+                          builder: (context, settingsProvider, child) {
+                            final isChristmas = settingsProvider.themeMode == AppThemeMode.christmas;
+                            
+                            // Get current profile photo for the current user's comments
+                            final commentDisplayPhotoUrl = comment.userId == currentUserId 
+                                ? userProfileProvider.profile?.profilePhotoUrl 
+                                : comment.userPhotoUrl;
+                                
+                            final commentWidget = Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  GestureDetector(
+                                    onTap: () {
+                                      // Navigate to user profile
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => UserProfileScreen(
+                                            userId: comment.userId,
+                                            userNickname: comment.userNickname,
+                                            userPhotoUrl: commentDisplayPhotoUrl,
                                           ),
                                         ),
+                                      );
+                                    },
+                                    child: UserAvatar(
+                                      photoUrl: commentDisplayPhotoUrl,
+                                      userName: comment.userNickname,
+                                      radius: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                              comment.userNickname,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            if (comment.customBadge != null) ...[
+                                          const SizedBox(width: 4),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+                                              ),
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  comment.customBadgeIcon ?? '⭐',
+                                                  style: const TextStyle(fontSize: 10),
+                                                ),
+                                                const SizedBox(width: 2),
+                                                Text(
+                                                  comment.customBadge!,
+                                                  style: const TextStyle(
+                                                    fontSize: 9,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                         const SizedBox(width: 8),
                                         Text(
                                           timeago.format(comment.createdAt),
@@ -322,13 +367,19 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(comment.content),
-                                  ],
-                                ),
+                                        const SizedBox(height: 4),
+                                        Text(comment.content),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            );
+                            
+                            return isChristmas
+                                ? ChristmasCard(child: commentWidget)
+                                : commentWidget;
+                          },
                         );
                       },
                     ),
@@ -388,5 +439,53 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildPostImage(String imageUrl) {
+    // Check if it's a base64 image (data URL)
+    if (imageUrl.startsWith('data:image')) {
+      try {
+        final base64String = imageUrl.split(',')[1];
+        final bytes = base64Decode(base64String);
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              height: 200,
+              color: Colors.grey[200],
+              child: const Center(
+                child: Icon(Icons.broken_image, size: 48),
+              ),
+            );
+          },
+        );
+      } catch (e) {
+        return Container(
+          height: 200,
+          color: Colors.grey[200],
+          child: const Center(
+            child: Icon(Icons.broken_image, size: 48),
+          ),
+        );
+      }
+    } else {
+      // Regular network image URL
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            height: 200,
+            color: Colors.grey[200],
+            child: const Center(
+              child: Icon(Icons.broken_image, size: 48),
+            ),
+          );
+        },
+      );
+    }
   }
 }

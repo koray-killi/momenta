@@ -119,10 +119,10 @@ class NotificationService {
   Future<void> showPomodoroCompleteNotification({
     required bool wasWorkSession,
   }) async {
-    final title = wasWorkSession ? '✅ Çalışma Tamamlandı!' : '✅ Mola Bitti!';
+    final title = wasWorkSession ? '✅ Work Completed!' : '✅ Break Over!';
     final body = wasWorkSession
-        ? 'Harika çalışma! Şimdi mola zamanı 😊'
-        : 'Mola bitti, tekrar işe dönme zamanı! 💪';
+        ? 'Great work! Time for a break 😊'
+        : 'Break is over, time to get back to work! 💪';
 
     await showNotification(
       id: 2,
@@ -206,7 +206,36 @@ class NotificationService {
     required String habitTitle,
     required TimeOfDay reminderTime,
   }) async {
-    if (!_isInitialized) await initialize();
+    print('DEBUG scheduleHabitReminder: habitId=$habitId, title=$habitTitle, time=${reminderTime.hour}:${reminderTime.minute}');
+    
+    if (!_isInitialized) {
+      print('DEBUG: NotificationService not initialized, initializing now...');
+      await initialize();
+    }
+
+    // Check permissions
+    final androidImpl = _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    
+    if (androidImpl != null) {
+      final granted = await androidImpl.areNotificationsEnabled();
+      print('DEBUG: Notifications enabled: $granted');
+      
+      // Check and request exact alarm permission for Android 12+
+      final canScheduleExactAlarms = await androidImpl.canScheduleExactNotifications();
+      print('DEBUG: Can schedule exact alarms: $canScheduleExactAlarms');
+      
+      if (canScheduleExactAlarms == false) {
+        print('DEBUG: Requesting exact alarm permission...');
+        final requested = await androidImpl.requestExactAlarmsPermission();
+        print('DEBUG: Exact alarm permission granted: $requested');
+        
+        if (requested == false) {
+          print('DEBUG ERROR: Exact alarm permission denied, cannot schedule notification');
+          throw Exception('Exact alarm permission required for reminders');
+        }
+      }
+    }
 
     // Create a TZDateTime for the notification time
     final now = tz.TZDateTime.now(tz.local);
@@ -219,9 +248,12 @@ class NotificationService {
       reminderTime.minute,
     );
 
+    print('DEBUG: Now: $now, Scheduled: $scheduledDate');
+
     // If the scheduled time is in the past, schedule for tomorrow
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
+      print('DEBUG: Time in past, rescheduled for tomorrow: $scheduledDate');
     }
 
     const androidDetails = AndroidNotificationDetails(
@@ -243,19 +275,32 @@ class NotificationService {
       iOS: iosDetails,
     );
 
-    await _notifications.zonedSchedule(
-      habitId, // Use habit ID as notification ID
-      '⏰ $habitTitle',
-      'Alışkanlığını yapmayı unutma! 💪',
-      scheduledDate,
-      details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time, // Repeat daily
-    );
+    try {
+      await _notifications.zonedSchedule(
+        habitId, // Use habit ID as notification ID
+        '⏰ $habitTitle',
+        'Alışkanlığını yapmayı unutma! 💪',
+        scheduledDate,
+        details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.time, // Repeat daily
+      );
 
-    debugPrint('Habit reminder scheduled: $habitTitle at ${reminderTime.hour}:${reminderTime.minute}');
+      print('DEBUG: ✅ Habit reminder scheduled successfully: $habitTitle at ${reminderTime.hour}:${reminderTime.minute}');
+      debugPrint('Habit reminder scheduled: $habitTitle at ${reminderTime.hour}:${reminderTime.minute}');
+      
+      // Verify scheduled notifications
+      final pending = await _notifications.pendingNotificationRequests();
+      print('DEBUG: Total pending notifications: ${pending.length}');
+      for (var notif in pending) {
+        print('DEBUG: - Pending: ID=${notif.id}, Title=${notif.title}');
+      }
+    } catch (e) {
+      print('DEBUG ERROR scheduling notification: $e');
+      rethrow;
+    }
   }
 
   /// Cancel a habit reminder

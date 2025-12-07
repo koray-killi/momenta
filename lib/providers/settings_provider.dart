@@ -6,6 +6,7 @@ enum AppThemeMode {
   amoled,      // Tam siyah AMOLED tema
   light,       // Aydınlık tema
   colorful,    // Renkli tema
+  christmas,   // Yılbaşı teması - Modern, minimal, warm
 }
 
 enum AppLanguage {
@@ -83,6 +84,8 @@ class SettingsProvider extends ChangeNotifier {
         return 'Aydınlık';
       case AppThemeMode.colorful:
         return 'Renkli';
+      case AppThemeMode.christmas:
+        return '🎄 Yılbaşı';
     }
   }
   
@@ -96,6 +99,8 @@ class SettingsProvider extends ChangeNotifier {
         return Icons.light_mode;
       case AppThemeMode.colorful:
         return Icons.palette;
+      case AppThemeMode.christmas:
+        return Icons.celebration;
     }
   }
   

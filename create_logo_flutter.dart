@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/rendering.dart';
 
 // Bu Flutter scripti ile logo oluşturun:
 // flutter run -d windows create_logo_flutter.dart

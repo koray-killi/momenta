@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -9,16 +8,27 @@ import 'package:uuid/uuid.dart';
 
 class HabitProvider extends ChangeNotifier {
   List<Habit> _habits = [];
+  String? _currentUserId;
 
   List<Habit> get habits => _habits;
 
   HabitProvider() {
-    loadHabits();
+    // Habits will be loaded when user signs in
   }
 
-  Future<void> loadHabits() async {
+  Future<void> loadHabits({String? userId}) async {
+    if (userId != null) {
+      _currentUserId = userId;
+    }
+    
+    if (_currentUserId == null) {
+      _habits = [];
+      notifyListeners();
+      return;
+    }
+    
     final prefs = await SharedPreferences.getInstance();
-    final habitsJson = prefs.getStringList('habits') ?? [];
+    final habitsJson = prefs.getStringList('habits_$_currentUserId') ?? [];
     
     _habits = habitsJson
         .map((json) => Habit.fromMap(jsonDecode(json)))
@@ -35,27 +45,34 @@ class HabitProvider extends ChangeNotifier {
   }
 
   Future<void> saveHabits() async {
+    if (_currentUserId == null) return;
+    
     final prefs = await SharedPreferences.getInstance();
     final habitsJson = _habits
         .map((habit) => jsonEncode(habit.toMap()))
         .toList();
     
-    await prefs.setStringList('habits', habitsJson);
+    await prefs.setStringList('habits_$_currentUserId', habitsJson);
   }
 
   Future<void> addHabit(Habit habit) async {
+    print('DEBUG addHabit: reminderEnabled=${habit.reminderEnabled}, targetTime=${habit.targetTime}');
     _habits.add(habit);
     await saveHabits();
     
     // Schedule reminder if enabled
     if (habit.reminderEnabled && habit.targetTime != null) {
+      print('DEBUG: Scheduling reminder for ${habit.name} at ${habit.targetTime}');
       await _scheduleHabitReminder(habit);
+    } else {
+      print('DEBUG: NOT scheduling reminder - enabled:${habit.reminderEnabled}, time:${habit.targetTime}');
     }
     
     notifyListeners();
   }
 
   Future<void> updateHabit(Habit habit) async {
+    print('DEBUG updateHabit: reminderEnabled=${habit.reminderEnabled}, targetTime=${habit.targetTime}');
     final index = _habits.indexWhere((h) => h.id == habit.id);
     if (index != -1) {
       _habits[index] = habit;
@@ -63,9 +80,11 @@ class HabitProvider extends ChangeNotifier {
       
       // Update reminder
       if (habit.reminderEnabled && habit.targetTime != null) {
+        print('DEBUG: Scheduling reminder for ${habit.name} at ${habit.targetTime}');
         await _scheduleHabitReminder(habit);
       } else {
         // Cancel reminder if disabled
+        print('DEBUG: Cancelling reminder - enabled:${habit.reminderEnabled}, time:${habit.targetTime}');
         await NotificationService().cancelHabitReminder(habit.id.hashCode);
       }
       
@@ -101,12 +120,21 @@ class HabitProvider extends ChangeNotifier {
       // Calculate new streak
       int newStreak = habit.currentStreak;
       if (habit.lastCompletedAt != null) {
-        final daysDiff = now.difference(habit.lastCompletedAt!).inDays;
+        // Calculate day difference based on midnight, not 24-hour periods
+        final lastDate = DateTime(
+          habit.lastCompletedAt!.year,
+          habit.lastCompletedAt!.month,
+          habit.lastCompletedAt!.day,
+        );
+        final today = DateTime(now.year, now.month, now.day);
+        final daysDiff = today.difference(lastDate).inDays;
+        
         if (daysDiff == 1) {
           newStreak++; // Consecutive day
         } else if (daysDiff > 1) {
           newStreak = 1; // Streak broken, start over
         }
+        // If daysDiff == 0, it's the same day (already handled above)
       } else {
         newStreak = 1; // First completion
       }
@@ -240,9 +268,15 @@ class HabitProvider extends ChangeNotifier {
       await NotificationService().showNotification(
         id: achievement.id.hashCode,
         title: '🎉 Yeni Rozet Kazandın!',
-        body: '${achievement.type.emoji} ${achievement.type.title}',
+        body: '${achievement.type.emoji} Tebrikler! Yeni bir rozet kazandınız!',
         payload: 'achievement_${achievement.id}',
       );
     }
+  }
+  
+  void clearHabits() {
+    _habits = [];
+    _currentUserId = null;
+    notifyListeners();
   }
 }

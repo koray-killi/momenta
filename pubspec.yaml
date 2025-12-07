@@ -56,6 +56,7 @@ dependencies:
   # Image Handling
   image_picker: ^1.0.7
   cached_network_image: ^3.3.1
+  flutter_image_compress: ^2.1.0
   
   # UI Components
   flutter_svg: ^2.0.9
@@ -136,6 +137,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/momenta_logo.png"
-  adaptive_icon_background: "#6366F1"
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/images/momenta_logo.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
 

@@ -18,7 +18,10 @@ import 'providers/habit_provider.dart';
 import 'providers/user_profile_provider.dart';
 import 'providers/post_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/pomodoro_provider.dart';
 import 'services/notification_service.dart';
+import 'widgets/christmas_decoration.dart';
+import 'widgets/christmas_bottom_nav_decoration.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 void main() async {
@@ -48,6 +51,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => HabitProvider()),
         ChangeNotifierProvider(create: (_) => UserProfileProvider()),
         ChangeNotifierProvider(create: (_) => PostProvider()),
+        ChangeNotifierProvider(create: (_) => PomodoroProvider()),
       ],
       child: const MomentaApp(),
     ),
@@ -74,6 +78,9 @@ class MomentaApp extends StatelessWidget {
             break;
           case AppThemeMode.colorful:
             theme = AppTheme.colorfulTheme;
+            break;
+          case AppThemeMode.christmas:
+            theme = AppTheme.christmasTheme;
             break;
         }
 
@@ -108,6 +115,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
+  late PageController _pageController;
 
   final List<Widget> _screens = const [
     HomeScreen(),
@@ -118,17 +126,48 @@ class _MainNavigationState extends State<MainNavigation> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _currentIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isChristmas = Provider.of<SettingsProvider>(context).themeMode == AppThemeMode.christmas;
 
-    return Scaffold(
-      body: _screens[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
+    Widget body = PageView(
+      controller: _pageController,
+      onPageChanged: (index) {
+        setState(() {
+          _currentIndex = index;
+        });
+      },
+      children: _screens,
+    );
+
+    // Eğer Christmas teması aktifse, dekorasyon ekle
+    if (isChristmas) {
+      body = ChristmasDecoration(child: body);
+    }
+
+    final bottomNav = BottomNavigationBar(
+      currentIndex: _currentIndex,
         onTap: (index) {
           setState(() {
             _currentIndex = index;
           });
+          _pageController.animateToPage(
+            index,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
         },
         items: [
           BottomNavigationBarItem(
@@ -157,7 +196,13 @@ class _MainNavigationState extends State<MainNavigation> {
             label: l10n.profile,
           ),
         ],
-      ),
+      );
+
+    return Scaffold(
+      body: body,
+      bottomNavigationBar: isChristmas
+          ? ChristmasBottomNavDecoration(child: bottomNav)
+          : bottomNav,
     );
   }
 }

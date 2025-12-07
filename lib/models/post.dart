@@ -3,6 +3,8 @@ class Post {
   final String userId;
   final String userNickname;
   final String? userPhotoUrl;
+  final String? customBadge;
+  final String? customBadgeIcon;
   final String content;
   final String? imageUrl;
   final String? habitTitle; // Optional: can be related to a habit or just a general post
@@ -16,6 +18,8 @@ class Post {
     required this.userId,
     required this.userNickname,
     this.userPhotoUrl,
+    this.customBadge,
+    this.customBadgeIcon,
     required this.content,
     this.imageUrl,
     this.habitTitle,
@@ -31,6 +35,8 @@ class Post {
       'userId': userId,
       'userNickname': userNickname,
       'userPhotoUrl': userPhotoUrl,
+      'customBadge': customBadge,
+      'customBadgeIcon': customBadgeIcon,
       'content': content,
       'imageUrl': imageUrl,
       'habitTitle': habitTitle,
@@ -47,6 +53,8 @@ class Post {
       userId: map['userId'] ?? '',
       userNickname: map['userNickname'] ?? '',
       userPhotoUrl: map['userPhotoUrl'],
+      customBadge: map['customBadge'],
+      customBadgeIcon: map['customBadgeIcon'],
       content: map['content'] ?? '',
       imageUrl: map['imageUrl'],
       habitTitle: map['habitTitle'],
@@ -62,6 +70,8 @@ class Post {
     String? userId,
     String? userNickname,
     String? userPhotoUrl,
+    String? customBadge,
+    String? customBadgeIcon,
     String? content,
     String? imageUrl,
     String? habitTitle,
@@ -75,6 +85,8 @@ class Post {
       userId: userId ?? this.userId,
       userNickname: userNickname ?? this.userNickname,
       userPhotoUrl: userPhotoUrl ?? this.userPhotoUrl,
+      customBadge: customBadge ?? this.customBadge,
+      customBadgeIcon: customBadgeIcon ?? this.customBadgeIcon,
       content: content ?? this.content,
       imageUrl: imageUrl ?? this.imageUrl,
       habitTitle: habitTitle ?? this.habitTitle,

@@ -8,6 +8,10 @@ class UserProfile {
   final String bio;
   final List<String> unlockedAchievements;
   final DateTime createdAt;
+  final String? customBadge;
+  final String? customBadgeIcon;
+  final bool isBanned;
+  final String? banReason;
 
   UserProfile({
     required this.id,
@@ -19,6 +23,10 @@ class UserProfile {
     this.bio = '',
     this.unlockedAchievements = const [],
     required this.createdAt,
+    this.customBadge,
+    this.customBadgeIcon,
+    this.isBanned = false,
+    this.banReason,
   });
 
   int get age {
@@ -42,6 +50,10 @@ class UserProfile {
       'bio': bio,
       'unlockedAchievements': unlockedAchievements,
       'createdAt': createdAt.toIso8601String(),
+      'customBadge': customBadge,
+      'customBadgeIcon': customBadgeIcon,
+      'isBanned': isBanned,
+      'banReason': banReason,
     };
   }
 
@@ -56,6 +68,10 @@ class UserProfile {
       bio: map['bio'] ?? '',
       unlockedAchievements: List<String>.from(map['unlockedAchievements'] ?? []),
       createdAt: DateTime.parse(map['createdAt']),
+      customBadge: map['customBadge'],
+      customBadgeIcon: map['customBadgeIcon'],
+      isBanned: map['isBanned'] ?? false,
+      banReason: map['banReason'],
     );
   }
 

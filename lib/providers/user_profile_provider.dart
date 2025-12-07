@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:path_provider/path_provider.dart';
 import 'dart:convert';
 import 'dart:io';
 import '../models/user_profile.dart';
@@ -86,9 +87,12 @@ class UserProfileProvider extends ChangeNotifier {
     String? nickname,
     DateTime? birthdate,
     String? profilePhotoUrl,
+    String? bannerUrl,
     String? bio,
   }) async {
     if (_profile == null) return;
+    
+    debugPrint('🎨 Updating profile - Banner URL length: ${bannerUrl?.length ?? 0}');
     
     _profile = UserProfile(
       id: _profile!.id,
@@ -96,10 +100,12 @@ class UserProfileProvider extends ChangeNotifier {
       birthdate: birthdate ?? _profile!.birthdate,
       totalMoments: _profile!.totalMoments,
       profilePhotoUrl: profilePhotoUrl ?? _profile!.profilePhotoUrl,
+      bannerUrl: bannerUrl ?? _profile!.bannerUrl,
       bio: bio ?? _profile!.bio,
       createdAt: _profile!.createdAt,
     );
     
+    debugPrint('✅ Profile updated - Banner exists: ${_profile!.bannerUrl != null}');
     await saveProfile();
     notifyListeners();
   }
@@ -120,47 +126,54 @@ class UserProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> uploadBanner() async {
-    if (_profile == null) return null;
-    
+  Future<String?> compressAndEncodeBanner(String imagePath) async {
     try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 85,
-      );
+      File imageFile = File(imagePath);
+      int fileSize = await imageFile.length();
+      debugPrint('Original banner size: ${fileSize / 1024} KB');
+
+      // Compress image with adaptive quality
+      final dir = await getTemporaryDirectory();
+      final targetPath = '${dir.path}/compressed_banner_${DateTime.now().millisecondsSinceEpoch}.jpg';
       
-      if (image == null) return null;
+      XFile? compressedFile;
+      int quality = 60;
       
-      // Upload to Firebase Storage
-      final storageRef = FirebaseStorage.instance
-          .ref()
-          .child('banners')
-          .child('${_profile!.id}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      while (quality >= 10) {
+        compressedFile = await FlutterImageCompress.compressAndGetFile(
+          imagePath,
+          targetPath,
+          quality: quality,
+          minWidth: 800,
+          minHeight: 300,
+        );
+        
+        if (compressedFile != null) {
+          final compressedSize = await File(compressedFile.path).length();
+          debugPrint('Compressed banner size (quality $quality): ${compressedSize / 1024} KB');
+          
+          if (compressedSize < 500 * 1024) { // Target: < 500KB
+            break;
+          }
+        }
+        
+        quality -= 10;
+      }
       
-      final uploadTask = await storageRef.putFile(File(image.path));
-      final downloadUrl = await uploadTask.ref.getDownloadURL();
+      if (compressedFile == null) {
+        debugPrint('Compression failed');
+        return null;
+      }
       
-      // Update profile with new banner URL
-      _profile = UserProfile(
-        id: _profile!.id,
-        nickname: _profile!.nickname,
-        birthdate: _profile!.birthdate,
-        totalMoments: _profile!.totalMoments,
-        profilePhotoUrl: _profile!.profilePhotoUrl,
-        bio: _profile!.bio,
-        bannerUrl: downloadUrl,
-        createdAt: _profile!.createdAt,
-      );
+      // Convert to Base64
+      final bytes = await File(compressedFile.path).readAsBytes();
+      final base64String = base64Encode(bytes);
+      final base64Image = 'data:image/jpeg;base64,$base64String';
       
-      await saveProfile();
-      notifyListeners();
-      
-      return downloadUrl;
+      debugPrint('Final Base64 banner size: ${base64Image.length / 1024} KB');
+      return base64Image;
     } catch (e) {
-      debugPrint('Error uploading banner: $e');
+      debugPrint('Error compressing banner: $e');
       return null;
     }
   }
